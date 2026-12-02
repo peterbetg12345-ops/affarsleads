@@ -14,7 +14,7 @@ Den godkända logotypen med ett handslag av två pratbubblor finns i `public/ass
 
 ## Erbjudande och avsändare
 
-Bas: upp till 2 000 nya unika kontakter, 11 990 kr/mån och 3 000 kr i uppstart. Tillväxt: 4 000 kontakter, 19 990 kr/mån och 5 000 kr i uppstart. Premium: 8 000 kontakter, 29 990 kr/mån och 7 500 kr i uppstart. Större volymer från 10 000 samt särskilt nischade målgrupper offereras. Uppföljningar ingår och räknas inte som nya kontakter. Alla priser är exklusive moms. Uppstart betalas vid månadsavtal; med tre månaders bindningstid slopas den. Månadskostnaden börjar när utskicken startar.
+Bas: upp till 1 500 nya unika kontakter, 11 990 kr/mån och 3 000 kr i uppstart. Tillväxt: 3 000 kontakter, 19 990 kr/mån och 5 000 kr i uppstart. Premium: 6 000+ kontakter, med grundvolym 6 000 för 29 990 kr/mån och 7 500 kr i uppstart; större volymer offereras. Större upplägg från 10 000 samt särskilt nischade målgrupper offereras. Uppföljningar ingår och räknas inte som nya kontakter. Alla priser är exklusive moms. Uppstart betalas vid månadsavtal; med tre månaders bindningstid slopas den. Månadskostnaden börjar när utskicken startar.
 
 Peter Berg presenteras som grundare med det senast uppladdade porträttet i `public/assets/peter-profile.png` och den mindre visningsstorleken. Erfarenhetsbeskrivningen bygger på Peters uppgifter: tidigare Head Lead Gen Expert på en av Storbritanniens största mötesbokningssajter. Verksamheten drivs av SMEDJAN KREATIV MEDIA.
 
@@ -70,7 +70,7 @@ Kör `npm ci`, `npm run build` och `npm test`. Testerna täcker paketgränser, k
 
 `app/components/calculator-client.mjs` driver en kalkylator där alla val är synliga samtidigt: målgrupp, frivillig bransch, marknad, kontaktvolym och antal uppföljningar. Paketförslag och maxscenario för planerade mejl uppdateras direkt. Volymreglaget har snabbval och inställningarna kan återställas. Kontaktformuläret finns intill sammanställningen, utan separata steg eller låst resultat.
 
-`guide-model.mjs` mappar upp till 2 000 kontakter till Bas, upp till 4 000 till Tillväxt och upp till 8 000 till Premium. Högre eller okänd volym ger offert. `estimatePricing` visar månadspris, uppstart och första kampanjmånadens total utifrån avtalsvalet. `estimateWorkload` visar kontaktvolym × (ett första mejl + 0–4 uppföljningar), ett maxscenario utan löften om leverans eller resultat.
+`guide-model.mjs` mappar upp till 1 500 kontakter till Bas, upp till 3 000 till Tillväxt och upp till Premiums grundvolym på 6 000. Premium visas som 6 000+; högre eller okänd volym ger offert. `estimatePricing` visar månadspris, uppstart och första kampanjmånadens total utifrån avtalsvalet. `estimateWorkload` visar kontaktvolym × (ett första mejl + 0–4 uppföljningar), ett maxscenario utan löften om leverans eller resultat.
 
 Kalkylatorns kontaktformulär och snabbformuläret använder samma validerade `/api/contact`, med separat felstatus och idempotens-ID. Alla val, inklusive uppföljningar och maxscenario, sammanställs i meddelandet och följer med till Supabase och mejlnotisen. Inga val skickas före förfrågan.
 

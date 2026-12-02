@@ -1,10 +1,10 @@
 export const PACKAGES = [
-  {name:'Bas',contacts:2000,monthlyPrice:11990,setupFee:3000},
-  {name:'Tillväxt',contacts:4000,monthlyPrice:19990,setupFee:5000},
-  {name:'Premium',contacts:8000,monthlyPrice:29990,setupFee:7500}
+  {name:'Bas',contacts:1500,monthlyPrice:11990,setupFee:3000},
+  {name:'Tillväxt',contacts:3000,monthlyPrice:19990,setupFee:5000},
+  {name:'Premium',contacts:6000,monthlyPrice:29990,setupFee:7500}
 ];
 
-const contactCount = volume => Math.max(2000, Math.min(15000, Number(volume) || 2000));
+const contactCount = volume => Math.max(1500, Math.min(15000, Number(volume) || 1500));
 const isQuarterly = agreement => agreement === 'quarterly';
 
 export function recommendPackage(volume, needsHelp = false) {
@@ -53,7 +53,7 @@ export function guideMessage(state, notes = '') {
     `Bearbetning: ${summary.processing}. Uppföljningar ingår.`,
     ...(!state.needsHelp ? [`Mejl i sekvensen, maxscenario: ${estimateWorkload(state.volume,state.followUps).maxMessages.toLocaleString('sv-SE')} (kan löpa över ett månadsskifte)`] : []),
     `Rekommenderat paket: ${state.needsHelp?'Hjälp att välja':recommendation.label}`,
-    ...(pricing.contacts ? [`Paketets kontaktvolym: upp till ${pricing.contacts.toLocaleString('sv-SE')} nya unika kontakter per månad`] : []),
+    ...(pricing.contacts ? [`Paketets kontaktvolym: ${pricing.package === 'Premium' ? 'grundvolym' : 'upp till'} ${pricing.contacts.toLocaleString('sv-SE')} nya unika kontakter per månad${pricing.package === 'Premium' ? '; större volymer offereras' : ''}`] : []),
     `Avtalsval: ${summary.agreement}`,
     `Månadspris: ${pricing.monthlyPrice===null?'Enligt offert':money(pricing.monthlyPrice)} exkl. moms`,
     `Uppstart, engångsavgift: ${pricing.setupFee===null?'Enligt offert':money(pricing.setupFee)} exkl. moms`,

@@ -42,7 +42,7 @@ function refresh(announce=false){
  calculator.querySelector('#calc-setup').textContent=pricing.setupFee===null?'Uppstart enligt offert':`${money(pricing.setupFee)} i uppstart`;
  calculator.querySelector('#calc-first-month').textContent=pricing.firstMonthTotal===null?'Vi återkommer med pris för ert upplägg.':`Första kampanjmånaden: ${money(pricing.firstMonthTotal)} inklusive uppstart.`;
  calculator.querySelector('#calc-agreement').textContent=choices.agreement==='quarterly'?'3 månader, sedan månadsvis':'Månadsvis med uppstart';
- calculator.querySelector('#calc-capacity').textContent=pricing.contacts?`Paketet omfattar upp till ${format(pricing.contacts)} nya unika kontakter per månad. Valda uppföljningar ingår.`:'Vi anpassar kontaktvolym och pris i en offert. Uppföljningar ingår i upplägget.';
+ calculator.querySelector('#calc-capacity').textContent=pricing.contacts?(pricing.package==='Premium'?`Premium har en grundvolym på ${format(pricing.contacts)} nya unika kontakter per månad. Större volymer offereras. Valda uppföljningar ingår.`:`Paketet omfattar upp till ${format(pricing.contacts)} nya unika kontakter per månad. Valda uppföljningar ingår.`):'Vi anpassar kontaktvolym och pris i en offert. Uppföljningar ingår i upplägget.';
  calculator.querySelector('#calc-result').dataset.package=recommendation.package||'custom';
  calculator.querySelector('#calc-contacts').textContent=workload?format(workload.contacts):'Anpassat';
  calculator.querySelector('#calc-messages').textContent=workload?format(workload.maxMessages):'Anpassat';

@@ -4,20 +4,20 @@ import {recommendPackage,guideSummary,guideMessage,estimateWorkload,estimatePric
 
 test('guide assigns the next package capacity and quotes custom volumes separately',()=>{
  assert.equal(recommendPackage(1000).package,'Bas');
- assert.equal(recommendPackage(2000).package,'Bas');
- assert.equal(recommendPackage(2001).package,'Tillväxt');
- assert.equal(recommendPackage(3500).package,'Tillväxt');
- assert.equal(recommendPackage(4000).package,'Tillväxt');
- assert.equal(recommendPackage(4001).package,'Premium');
- assert.equal(recommendPackage(8000).package,'Premium');
- assert.equal(recommendPackage(8001).label,'Anpassat');
+ assert.equal(recommendPackage(1500).package,'Bas');
+ assert.equal(recommendPackage(1501).package,'Tillväxt');
+ assert.equal(recommendPackage(2500).package,'Tillväxt');
+ assert.equal(recommendPackage(3000).package,'Tillväxt');
+ assert.equal(recommendPackage(3001).package,'Premium');
+ assert.equal(recommendPackage(6000).package,'Premium');
+ assert.equal(recommendPackage(6001).label,'Anpassat');
  assert.equal(recommendPackage(10000).monthlyPrice,null);
  assert.equal(recommendPackage(15000).label,'Anpassat');
  assert.equal(recommendPackage(15000).package,'');
  assert.equal(recommendPackage(9000,true).package,'');
 });
 test('monthly and three-month agreements keep the monthly price and waive only setup',()=>{
- for(const [contacts,price,setup] of [[2000,11990,3000],[4000,19990,5000],[8000,29990,7500]]){
+ for(const [contacts,price,setup] of [[1500,11990,3000],[3000,19990,5000],[6000,29990,7500]]){
   const monthly=estimatePricing(contacts,'monthly');
   assert.equal(monthly.monthlyPrice,price);assert.equal(monthly.setupFee,setup);
   assert.equal(monthly.firstMonthTotal,price+setup);assert.equal(monthly.commitmentMonths,1);
