@@ -6,7 +6,7 @@ export const metadata = {
   metadataBase: new URL('https://affarsleads.se'),
   title: 'Affärsleads — Vi startar samtalen. Ni gör affärerna.',
   description: 'Nå rätt beslutsfattare med ett relevant mejl som kan läsas när tiden finns. Affärsleads sköter kontaktlistor, copy, utskick och uppföljning för B2B.',
-  alternates: {canonical: '/'},
+  alternates: {canonical: '/', languages: {sv: '/', nb: '/no', 'x-default': '/'}},
   icons: {icon: '/favicon.svg'},
   openGraph: {
     title: 'Affärsleads — Vi startar samtalen. Ni gör affärerna.',
@@ -17,6 +17,6 @@ export const metadata = {
 export const viewport = {themeColor: '#294b3d'};
 export default async function RootLayout({children}) {
   // Request-time rendering allows Next.js to nonce all framework scripts.
-  await headers();
-  return <html lang="sv"><body><PrivacyControls>{children}</PrivacyControls></body></html>;
+  const language = (await headers()).get('x-site-language') === 'nb' ? 'nb' : 'sv';
+  return <html lang={language}><body><PrivacyControls norwegian={language === 'nb'}>{children}</PrivacyControls></body></html>;
 }

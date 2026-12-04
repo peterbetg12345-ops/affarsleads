@@ -1,4 +1,4 @@
-export function initSite() {
+export function initSite(norwegian = false) {
 const controller = new AbortController();
 const on = (target, type, listener, options = {}) => target.addEventListener(type, listener, {...options, signal: controller.signal});
 const menuButton = document.querySelector('.menu-toggle');
@@ -26,7 +26,9 @@ document.querySelectorAll('a[data-package]').forEach(link => {
   on(link, 'click', () => {
     const message = form.elements.namedItem('message');
     if (!message.value.trim() || message.value === selectedPackageMessage) {
-      selectedPackageMessage = `Vi vill veta mer om ${link.dataset.packageName || link.dataset.package}.\n\nVårt företag och de kunder vi vill nå: `;
+      selectedPackageMessage = norwegian
+        ? `Vi vil vite mer om ${link.dataset.packageName || link.dataset.package}.\n\nBedriften vår og kundene vi vil nå: `
+        : `Vi vill veta mer om ${link.dataset.packageName || link.dataset.package}.\n\nVårt företag och de kunder vi vill nå: `;
       message.value = selectedPackageMessage;
     }
     form.elements.namedItem('package').value = link.dataset.package;
@@ -47,7 +49,7 @@ on(form, 'submit', async event => {
   const email = String(data.get('email') || '').trim();
   const message = String(data.get('message') || '').trim();
   if (!name || !company || !email || message.length < 10) {
-    status.textContent = 'Fyll i alla fält och beskriv kort vilka kunder ni vill nå.';
+    status.textContent = norwegian ? 'Fyll ut alle feltene og beskriv kort hvilke kunder dere vil nå.' : 'Fyll i alla fält och beskriv kort vilka kunder ni vill nå.';
     return;
   }
   const payload = {name, company, email, message, package:String(data.get('package') || ''), website:String(data.get('website') || '')};
@@ -58,9 +60,9 @@ on(form, 'submit', async event => {
   }
   form.setAttribute('aria-busy', 'true');
   submitButton.disabled = true;
-  submitButton.textContent = 'Skickar…';
+  submitButton.textContent = norwegian ? 'Sender …' : 'Skickar…';
   status.dataset.state = 'pending';
-  status.textContent = 'Din förfrågan skickas.';
+  status.textContent = norwegian ? 'Forespørselen din sendes.' : 'Din förfrågan skickas.';
   try {
     const response = await fetch('/api/contact', {
       method:'POST', headers:{'Content-Type':'application/json'},
@@ -74,10 +76,10 @@ on(form, 'submit', async event => {
     pendingPayload = null;
     if (form.id === 'contact-form') selectedPackageMessage = '';
     status.dataset.state = 'success';
-    status.textContent = 'Tack! Vi har tagit emot din förfrågan och återkommer till dig.';
+    status.textContent = norwegian ? 'Takk! Vi har mottatt forespørselen din og kommer tilbake til deg.' : 'Tack! Vi har tagit emot din förfrågan och återkommer till dig.';
   } catch {
     status.dataset.state = 'error';
-    status.textContent = 'Det gick inte att bekräfta att förfrågan kom fram. Dina uppgifter finns kvar. Försök igen eller mejla peter@affarsleads.se.';
+    status.textContent = norwegian ? 'Vi kunne ikke bekrefte at forespørselen kom frem. Opplysningene dine er fortsatt i skjemaet. Prøv igjen eller skriv til peter@affarsleads.se.' : 'Det gick inte att bekräfta att förfrågan kom fram. Dina uppgifter finns kvar. Försök igen eller mejla peter@affarsleads.se.';
   } finally {
     form.removeAttribute('aria-busy');
     submitButton.disabled = false;

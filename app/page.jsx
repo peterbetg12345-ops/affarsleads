@@ -1,8 +1,15 @@
+import {Children, cloneElement, isValidElement} from 'react';
+import {norwegianText} from './components/bokmal.mjs';
+import LanguagePicker from './components/language-picker';
 import {StatisticsButton} from './components/privacy-controls';
 import SiteInteractions from './components/site-interactions';
 
 export default function Page() {
-return <>
+  return <HomePage />;
+}
+
+export function HomePage({norwegian = false}) {
+const content = <>
 
   <a className="skip" href="#main">Hoppa till innehållet</a>
   <header className="header">
@@ -12,6 +19,7 @@ return <>
       <nav id="navigation" aria-label="Huvudmeny">
         <a href="#tjansten">Tjänsten</a><a href="#upplagg">Kalkylator</a><a href="#paket">Paket</a><a href="#om-oss">Om oss</a><a className="button button-small" href="#kontakt">Prata med oss</a>
       </nav>
+      <LanguagePicker norwegian={norwegian} />
     </div>
   </header>
   <main id="main">
@@ -124,7 +132,7 @@ return <>
                 <h3 id="calc-package">Bas</h3>
                 <div className="calc-pricing"><strong id="calc-price">11 990 kr / mån</strong><span id="calc-setup">3 000 kr i uppstart</span><p id="calc-first-month">Första kampanjmånaden: 14 990 kr inklusive uppstart.</p><small>Samtliga priser exklusive moms.</small></div>
                 <div className="calc-metrics"><div><strong id="calc-contacts">1 500</strong><span>nya unika kontakter / mån</span></div><div><strong id="calc-messages">4 500</strong><span>mejl i sekvensen, max</span></div></div>
-                <dl className="calc-selection"><div><dt>Målgrupp</dt><dd id="calc-audience">Företagsägare och VD</dd></div><div><dt>Marknad</dt><dd id="calc-market">Sverige</dd></div><div id="calc-industry-row" hidden={true}><dt>Bransch</dt><dd id="calc-industry"></dd></div><div><dt>Bearbetning</dt><dd id="calc-processing">Första mejlet + 2 uppföljningar</dd></div><div><dt>Avtal</dt><dd id="calc-agreement">Månadsvis med uppstart</dd></div></dl>
+                <dl className="calc-selection"><div><dt>Målgrupp</dt><dd id="calc-audience">Företagsägare och VD</dd></div><div><dt>Marknad</dt><dd id="calc-market">{norwegian ? 'Norge' : 'Sverige'}</dd></div><div id="calc-industry-row" hidden={true}><dt>Bransch</dt><dd id="calc-industry"></dd></div><div><dt>Bearbetning</dt><dd id="calc-processing">Första mejlet + 2 uppföljningar</dd></div><div><dt>Avtal</dt><dd id="calc-agreement">Månadsvis med uppstart</dd></div></dl>
                 <p className="calc-result-note" id="calc-capacity">Paketet omfattar upp till 1 500 nya unika kontakter per månad. Valda uppföljningar ingår.</p>
               </div>
               <form id="guide-contact-form" data-enquiry-form="" className="calc-card calc-lead"><h3>Gör upplägget till ert.</h3><p>Få ett personligt förslag från Peter. Era val följer med automatiskt.</p><input type="hidden" name="package" defaultValue="" /><input type="hidden" name="message" defaultValue="" /><div className="form-trap" aria-hidden="true"><label htmlFor="guide-website">Webbplats</label><input id="guide-website" name="website" tabIndex="-1" autoComplete="off" /></div><div className="calc-contact-names"><div><label htmlFor="guide-name">Ditt namn</label><input id="guide-name" name="name" autoComplete="name" required={true} maxLength="120" placeholder="För- och efternamn" /></div><div><label htmlFor="guide-company">Företag</label><input id="guide-company" name="company" autoComplete="organization" required={true} maxLength="160" placeholder="Företagsnamn" /></div></div><label htmlFor="guide-email">Din e-postadress</label><input id="guide-email" name="email" type="email" autoComplete="email" required={true} maxLength="254" placeholder="namn@foretag.se" /><details className="calc-notes"><summary>Lägg till ett meddelande <span>(frivilligt)</span></summary><label htmlFor="guide-notes" className="calc-sr-only">Mer om ert erbjudande</label><textarea id="guide-notes" name="notes" maxLength="1800" rows="3" placeholder="Berätta gärna mer om ert erbjudande."></textarea></details><button className="button" type="submit">Få ett förslag på mitt upplägg</button><p className="form-note">Vi använder uppgifterna för att besvara er förfrågan. <a href="/integritet.html">Läs om integritet och cookies</a>.</p><p id="guide-form-status" data-form-status="" role="status" aria-live="polite" tabIndex="-1"></p></form>
@@ -208,6 +216,23 @@ return <>
   
   <footer><div className="wrap footer-inner"><a className="brand" href="#"><span className="brand-viewport"><img className="brand-logo" src="/assets/affarsleads-logo.png" alt="Affärsleads" width="2172" height="724" decoding="async" /></span></a><p>Drivs av <strong>SMEDJAN KREATIV MEDIA</strong></p><div className="footer-meta"><StatisticsButton /><a href="/integritet.html">Integritet och cookies</a><span>© <span id="year">2026</span> Affärsleads</span></div></div></footer>
 
-<SiteInteractions calculator={true} />
+<SiteInteractions calculator={true} norwegian={norwegian} />
 </>;
+return norwegian ? translateContent(content) : content;
+}
+
+function translateContent(node) {
+  if (typeof node === 'string') return norwegianText(node);
+  if (!isValidElement(node)) return node;
+  const props = {};
+  for (const key of ['aria-label', 'alt', 'placeholder']) {
+    if (node.props[key]) props[key] = norwegianText(node.props[key]);
+  }
+  if (node.type === 'input' && node.props.name === 'market' && node.props.type === 'radio') {
+    props.defaultChecked = node.props.defaultValue === 'Norge';
+  }
+  if (node.props.children !== undefined) {
+    props.children = Children.map(node.props.children, translateContent);
+  }
+  return cloneElement(node, props);
 }

@@ -12,6 +12,7 @@ export function proxy(request) {
   ].join('; ');
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-nonce', nonce);
+  requestHeaders.set('x-site-language', request.nextUrl.pathname === '/no' ? 'nb' : 'sv');
   requestHeaders.set('Content-Security-Policy', csp);
   const response = NextResponse.next({request: {headers: requestHeaders}});
   response.headers.set('Content-Security-Policy', csp);

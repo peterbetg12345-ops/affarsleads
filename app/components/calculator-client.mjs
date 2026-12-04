@@ -1,6 +1,7 @@
+import {norwegianText} from './bokmal.mjs';
 import {recommendPackage,guideSummary,guideMessage,estimateWorkload,estimatePricing} from '../../guide-model.mjs';
 
-export function initCalculator() {
+export function initCalculator(norwegian = false) {
 const controller = new AbortController();
 const on = (target, type, listener, options = {}) => target.addEventListener(type, listener, {...options, signal: controller.signal});
 const calculator=document.querySelector('#upplagg');
@@ -9,7 +10,7 @@ const leadForm=calculator.querySelector('#guide-contact-form');
 const volume=options.elements.namedItem('volume');
 const followUps=options.elements.namedItem('followUps');
 const help=options.elements.namedItem('helpVolume');
-const format=value=>Number(value).toLocaleString('sv-SE');
+const format=value=>Number(value).toLocaleString(norwegian ? 'nb-NO' : 'sv-SE');
 
 function state(){
  const data=new FormData(options);
@@ -28,27 +29,28 @@ function refresh(announce=false){
  const choices=state(),summary=guideSummary(choices),recommendation=recommendPackage(choices.volume,choices.needsHelp);
  const workload=estimateWorkload(choices.volume,choices.followUps,choices.needsHelp);
  const pricing=estimatePricing(choices.volume,choices.agreement,choices.needsHelp);
- const money=value=>value===null?'Enligt offert':`${format(value)} kr`;
+ const money=value=>value===null?(norwegian?'Etter tilbud':'Enligt offert'):`${format(value)} ${norwegian?'SEK':'kr'}`;
+ const followUpLabel = choices.followUps === 1 ? (norwegian ? 'oppfølging' : 'uppföljning') : (norwegian ? 'oppfølginger' : 'uppföljningar');
  volume.disabled=choices.needsHelp;
- calculator.querySelector('#guide-volume-output').textContent=choices.needsHelp?'Vi väljer tillsammans':format(choices.volume);
+ calculator.querySelector('#guide-volume-output').textContent=choices.needsHelp?(norwegian?'Vi velger sammen':'Vi väljer tillsammans'):format(choices.volume);
  calculator.querySelector('#guide-followup-output').textContent=String(choices.followUps);
- volume.setAttribute('aria-valuetext',choices.needsHelp?'Hjälp att välja omfattning':`${format(choices.volume)} kontakter per månad`);
- followUps.setAttribute('aria-valuetext',`${choices.followUps} ${choices.followUps===1?'uppföljning':'uppföljningar'}`);
+ volume.setAttribute('aria-valuetext',choices.needsHelp?(norwegian?'Hjelp med å velge omfang':'Hjälp att välja omfattning'):`${format(choices.volume)} kontakter per ${norwegian?'måned':'månad'}`);
+ followUps.setAttribute('aria-valuetext',`${choices.followUps} ${followUpLabel}`);
  paintRange(volume);paintRange(followUps);
  calculator.querySelector('#guide-other-audience').hidden=choices.audience!=='Annan målgrupp';
  calculator.querySelector('#guide-other-market').hidden=choices.market!=='Annan marknad';
- calculator.querySelector('#calc-package').textContent=recommendation.label;
- calculator.querySelector('#calc-price').textContent=pricing.monthlyPrice===null?'Kontakta oss':`${money(pricing.monthlyPrice)} / mån`;
- calculator.querySelector('#calc-setup').textContent=pricing.setupFee===null?'Uppstart enligt offert':`${money(pricing.setupFee)} i uppstart`;
- calculator.querySelector('#calc-first-month').textContent=pricing.firstMonthTotal===null?'Vi återkommer med pris för ert upplägg.':`Första kampanjmånaden: ${money(pricing.firstMonthTotal)} inklusive uppstart.`;
- calculator.querySelector('#calc-agreement').textContent=choices.agreement==='quarterly'?'3 månader, sedan månadsvis':'Månadsvis med uppstart';
- calculator.querySelector('#calc-capacity').textContent=pricing.contacts?(pricing.package==='Premium'?`Premium har en grundvolym på ${format(pricing.contacts)} nya unika kontakter per månad. Större volymer offereras. Valda uppföljningar ingår.`:`Paketet omfattar upp till ${format(pricing.contacts)} nya unika kontakter per månad. Valda uppföljningar ingår.`):'Vi anpassar kontaktvolym och pris i en offert. Uppföljningar ingår i upplägget.';
+ calculator.querySelector('#calc-package').textContent=norwegian ? norwegianText(recommendation.label) : recommendation.label;
+ calculator.querySelector('#calc-price').textContent=pricing.monthlyPrice===null?(norwegian?'Kontakt oss':'Kontakta oss'):`${money(pricing.monthlyPrice)} / ${norwegian?'md.':'mån'}`;
+ calculator.querySelector('#calc-setup').textContent=pricing.setupFee===null?(norwegian?'Oppstart etter tilbud':'Uppstart enligt offert'):`${money(pricing.setupFee)} i ${norwegian?'oppstart':'uppstart'}`;
+ calculator.querySelector('#calc-first-month').textContent=pricing.firstMonthTotal===null?(norwegian?'Vi kommer tilbake med pris for opplegget deres.':'Vi återkommer med pris för ert upplägg.'):(norwegian?`Første kampanjemåned: ${money(pricing.firstMonthTotal)} inkludert oppstart.`:`Första kampanjmånaden: ${money(pricing.firstMonthTotal)} inklusive uppstart.`);
+ calculator.querySelector('#calc-agreement').textContent=(choices.agreement==='quarterly'?(norwegian?'3 måneder, deretter månedsvis':'3 månader, sedan månadsvis'):(norwegian?'Månedsvis med oppstartsavgift':'Månadsvis med uppstart'));
+ calculator.querySelector('#calc-capacity').textContent=norwegian ? (pricing.contacts ? (pricing.package==='Premium' ? `Premium har et grunnvolum på ${format(pricing.contacts)} nye unike kontakter per måned. Større volum prises etter tilbud. Valgte oppfølginger er inkludert.` : `Pakken omfatter opptil ${format(pricing.contacts)} nye unike kontakter per måned. Valgte oppfølginger er inkludert.`) : 'Vi tilpasser kontaktvolum og pris i et tilbud. Oppfølginger er inkludert.') : pricing.contacts?(pricing.package==='Premium'?`Premium har en grundvolym på ${format(pricing.contacts)} nya unika kontakter per månad. Större volymer offereras. Valda uppföljningar ingår.`:`Paketet omfattar upp till ${format(pricing.contacts)} nya unika kontakter per månad. Valda uppföljningar ingår.`):'Vi anpassar kontaktvolym och pris i en offert. Uppföljningar ingår i upplägget.';
  calculator.querySelector('#calc-result').dataset.package=recommendation.package||'custom';
- calculator.querySelector('#calc-contacts').textContent=workload?format(workload.contacts):'Anpassat';
- calculator.querySelector('#calc-messages').textContent=workload?format(workload.maxMessages):'Anpassat';
- calculator.querySelector('#calc-audience').textContent=summary.audience;
- calculator.querySelector('#calc-market').textContent=summary.market;
- calculator.querySelector('#calc-processing').textContent=summary.processing;
+ calculator.querySelector('#calc-contacts').textContent=workload?format(workload.contacts):(norwegian?'Tilpasset':'Anpassat');
+ calculator.querySelector('#calc-messages').textContent=workload?format(workload.maxMessages):(norwegian?'Tilpasset':'Anpassat');
+ calculator.querySelector('#calc-audience').textContent=norwegian && !choices.otherAudience.trim() ? norwegianText(summary.audience) : summary.audience;
+ calculator.querySelector('#calc-market').textContent=norwegian && !choices.otherMarket.trim() ? norwegianText(summary.market) : summary.market;
+ calculator.querySelector('#calc-processing').textContent=norwegian ? (choices.followUps ? `Første e-post + ${choices.followUps} ${followUpLabel}` : 'Kun første e-post') : summary.processing;
  calculator.querySelector('#calc-industry').textContent=summary.industry;
  calculator.querySelector('#calc-industry-row').hidden=!summary.industry;
  calculator.querySelectorAll('[data-volume]').forEach(button=>{
@@ -56,7 +58,7 @@ function refresh(announce=false){
   button.setAttribute('aria-pressed',String(selected));
  });
  if(announce){
-  calculator.querySelector('#calc-announcement').textContent=`Paketförslag: ${recommendation.label}. ${money(pricing.monthlyPrice)} per månad. Uppstart: ${money(pricing.setupFee)}. Priser exklusive moms.`;
+  calculator.querySelector('#calc-announcement').textContent=norwegian ? `Forslag til pakke: ${norwegianText(recommendation.label)}. ${money(pricing.monthlyPrice)} per måned. Oppstart: ${money(pricing.setupFee)}. Priser ekskl. mva.` : `Paketförslag: ${recommendation.label}. ${money(pricing.monthlyPrice)} per månad. Uppstart: ${money(pricing.setupFee)}. Priser exklusive moms.`;
  }
  syncMessage();
 }

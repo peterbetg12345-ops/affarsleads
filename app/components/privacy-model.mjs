@@ -1,6 +1,6 @@
 export const COOKIE_NAME = 'afl_stats_v1';
 const hosts = new Set(['affarsleads.se', 'www.affarsleads.se']);
-const paths = new Set(['/', '/index.html', '/integritet.html']);
+const paths = new Set(['/', '/index.html', '/integritet.html', '/no']);
 export function readChoice(document) {
   try {
     const entry = document.cookie.split(';').map(part => part.trim()).find(part => part.startsWith(`${COOKIE_NAME}=`));
